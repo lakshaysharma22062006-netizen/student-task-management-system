@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block public %}
+<div class="auth">
+  <div class="auth-side"><span class="brand"><span class="brand-logo">{{ icon('zap', 18) }}</span> StudyFlow</span>
+    <h2>Start your productive semester 🚀</h2><p>Create your private account in seconds. Your data is visible only to you.</p></div>
+  <div class="auth-card">
+    <h2>Student Registration</h2>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Full Name</label><input type="text" name="name" value="{{ name or '' }}" required minlength="2">
+      <label>Email</label><input type="email" name="email" value="{{ email or '' }}" required>
+      <label>Password (min 6 characters)</label><input type="password" name="password" required minlength="6">
+      <label>Confirm Password</label><input type="password" name="confirm_password" required minlength="6">
+      <button class="btn btn-primary btn-block" type="submit">Create Account</button>
+    </form>
+    <p class="muted center">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My Profile</h1><p class="muted">Your personal details and security.</p></div></div>
+<div class="grid-2">
+  <section class="card profile-card">
+    <div class="avatar xl">{{ user.name[:1]|upper }}</div>
+    <h2>{{ user.name }}</h2><p class="muted">{{ user.email }}</p>
+    <p class="muted">{{ user.course or 'Course not set' }}{% if user.college %} · {{ user.college }}{% endif %}</p>
+    <p class="muted">Member since {{ user.created_date[:10] }}</p>
+    <div class="profile-stats"><div><b>{{ stats.total }}</b><small>Tasks</small></div><div><b>{{ stats.completed }}</b><small>Done</small></div><div><b>{{ stats.percent }}%</b><small>Complete</small></div></div>
+  </section>
+  <div class="stack">
+    <section class="card"><div class="card-head"><h3>Personal Details</h3></div>
+      <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="name">
+        <label>Full name</label><input type="text" name="name" value="{{ user.name }}" required minlength="2">
+        <label>Course</label><input type="text" name="course" value="{{ user.course or '' }}" maxlength="80" placeholder="e.g. BCA – 7th Semester">
+        <label>College / University</label><input type="text" name="college" value="{{ user.college or '' }}" maxlength="80">
+        <button class="btn btn-primary" type="submit">Save Changes</button></form></section>
+    <section class="card"><div class="card-head"><h3>Change Password</h3></div>
+      <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="password">
+        <label>Current password</label><input type="password" name="old_password" required>
+        <label>New password (min 6)</label><input type="password" name="new_password" required minlength="6">
+        <button class="btn btn-primary" type="submit">Change Password</button></form></section>
+  </div>
+</div>
+{% endblock %}

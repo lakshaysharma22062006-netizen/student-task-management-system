@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block public %}
+<div class="auth">
+  <div class="auth-side"><span class="brand"><span class="brand-logo">{{ icon('zap', 18) }}</span> StudyFlow</span>
+    <h2>Welcome back 👋</h2><p>Pick up where you left off — your tasks, planner and progress are waiting.</p></div>
+  <div class="auth-card">
+    <h2>Student Login</h2>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Email</label><input type="email" name="email" value="{{ email or '' }}" required autofocus>
+      <label>Password</label><input type="password" name="password" required>
+      <button class="btn btn-primary btn-block" type="submit">Login</button>
+    </form>
+    <p class="muted center">New student? <a href="{{ url_for('register') }}">Register here</a></p>
+  </div>
+</div>
+{% endblock %}

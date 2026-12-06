@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ greeting }}, {{ user.name.split()[0] }} 👋</h1><p class="muted">{{ today }} · Here is your productivity overview.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('add_task') }}">{{ icon('plus', 16) }} New Task</a>
+</div>
+{% if user.show_quotes %}
+<div class="quote"><span class="quote-mark">“</span><div><p>{{ quote[0] }}</p><small>— {{ quote[1] }}</small></div></div>
+{% endif %}
+
+<div class="stats">
+  <div class="card stat"><span class="stat-ico c-blue">{{ icon('tasks', 20) }}</span><div><small>Total Tasks</small><strong>{{ stats.total }}</strong></div></div>
+  <div class="card stat"><span class="stat-ico c-green">{{ icon('check', 20) }}</span><div><small>Completed</small><strong>{{ stats.completed }}</strong></div></div>
+  <div class="card stat"><span class="stat-ico c-amber">{{ icon('clock', 20) }}</span><div><small>Pending</small><strong>{{ stats.pending }}</strong></div></div>
+  <div class="card stat"><span class="stat-ico c-red">{{ icon('alert', 20) }}</span><div><small>Overdue</small><strong>{{ stats.overdue }}</strong></div></div>
+  <div class="card stat"><div class="ring" style="--p:{{ stats.percent }}"><span>{{ stats.percent }}%</span></div><div><small>Completion</small><strong class="sm">{{ stats.completed }}/{{ stats.total }} done</strong></div></div>
+</div>
+
+<div class="grid-main">
+  <section class="card"><div class="card-head"><h3>Weekly Productivity</h3><small class="muted">Last 7 days</small></div><div class="chart-box"><canvas id="weeklyChart"></canvas></div></section>
+  <section class="card"><div class="card-head"><h3>Daily Summary</h3></div>
+    <ul class="summary">
+      <li><span>Due today</span><b>{{ stats.due_today }}</b></li>
+      <li><span>Completed today</span><b>{{ stats.done_today }}</b></li>
+      <li><span>In progress</span><b>{{ stats.in_progress }}</b></li>
+      <li><span>Overdue</span><b class="{{ 'overdue' if stats.overdue }}">{{ stats.overdue }}</b></li>
+      <li><span>Study today</span><b>{{ study.minutes_done }}/{{ study.planned }} min</b></li>
+    </ul>
+    <p class="muted summary-text">
+      {% if stats.total == 0 %}Add your first task to get started.
+      {% elif stats.overdue %}You have {{ stats.overdue }} overdue task{{ '' if stats.overdue == 1 else 's' }} — tackle them first.
+      {% elif stats.due_today %}{{ stats.due_today }} task{{ '' if stats.due_today == 1 else 's' }} due today. You've got this!
+      {% else %}You're all caught up for today. Nice work!{% endif %}
+    </p></section>
+</div>
+
+<div class="grid-2">
+  <section class="card"><div class="card-head"><h3>Monthly Performance</h3><small class="muted">Last 6 months</small></div><div class="chart-box"><canvas id="monthlyChart"></canvas></div></section>
+  <section class="card"><div class="card-head"><h3>Upcoming Deadlines</h3><a href="{{ url_for('tasks', due='week') }}">View all</a></div>
+    {% for t in upcoming %}
+      <div class="mini"><span class="badge {{ t.priority|lower }}">{{ t.priority }}</span><div><b>{{ t.title }}</b><small class="muted">{{ t.category }}</small></div>
+        <em>{{ 'Today' if t.deadline == today else t.deadline }}</em></div>
+    {% else %}
+      {% with empty_title='No upcoming deadlines', empty_text='Nothing is due in the next 7 days.', empty_link=None %}{% include "_empty.html" %}{% endwith %}
+    {% endfor %}</section>
+</div>
+
+<div class="grid-2">
+  <section class="card"><div class="card-head"><h3>Recent Activity</h3></div>
+    {% if activities %}<ul class="timeline">
+    {% for a in activities %}<li><span class="tl-dot {{ a.action }}"></span><div>{{ a.message }}<small class="muted">{{ a.created_date[:16] }}</small></div></li>{% endfor %}</ul>
+    {% else %}{% with empty_title='No activity yet', empty_text='Your actions will appear here.', empty_link=None %}{% include "_empty.html" %}{% endwith %}{% endif %}</section>
+  <section class="card"><div class="card-head"><h3>Recently Added Tasks</h3><a href="{{ url_for('tasks') }}">All tasks</a></div>
+    {% for t in recent %}
+      <div class="mini"><span class="badge {{ t.priority|lower }}">{{ t.priority }}</span><div><b>{{ t.title }}</b><small class="muted">{{ t.category }} · {{ status_labels[t.status] }}</small></div><em>{{ t.deadline }}</em></div>
+    {% else %}
+      {% with empty_title='No tasks yet', empty_text='Create your first task to see it here.', empty_link=url_for('add_task'), empty_cta='Add a task' %}{% include "_empty.html" %}{% endwith %}
+    {% endfor %}</section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

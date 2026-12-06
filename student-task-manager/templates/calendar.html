@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Academic Calendar{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Academic Calendar</h1><p class="muted">Deadlines, exams, projects and study sessions. Click a date for details.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('add_task') }}">{{ icon('plus', 16) }} Add Task</a></div>
+<div class="cal-layout">
+  <section class="card">
+    <div class="cal-bar">
+      <div class="cal-nav"><button class="icon-btn" id="calPrev" aria-label="Previous">{{ icon('left') }}</button>
+        <h3 id="calTitle"></h3><button class="icon-btn" id="calNext" aria-label="Next">{{ icon('right') }}</button>
+        <button class="btn btn-ghost btn-sm" id="calToday">Today</button></div>
+      <div class="seg"><button id="viewMonth" class="active">Month</button><button id="viewWeek">Week</button></div>
+    </div>
+    <div class="legend">{% for c in categories %}<span><i class="dot-c cat-{{ c|lower }}"></i>{{ c }}</span>{% endfor %}<span><i class="dot-c study"></i>Study</span></div>
+    <div class="cal-head">{% for d in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<div>{{ d }}</div>{% endfor %}</div>
+    <div id="calGrid" class="cal-grid"></div>
+  </section>
+  <aside class="card" id="dayPanel"><div class="card-head"><h3 id="dayTitle">Select a date</h3></div><div id="dayList" class="muted">Click any date to view its tasks.</div>
+    <a id="dayAdd" class="btn btn-primary btn-sm btn-block" href="{{ url_for('add_task') }}" hidden>{{ icon('plus', 14) }} Add task on this date</a></aside>
+</div>
+<script>window.URLS = {tasks:"{{ url_for('api_calendar') }}", edit:"{{ url_for('tasks') }}", add:"{{ url_for('add_task') }}", planner:"{{ url_for('planner') }}"};</script>
+{% endblock %}

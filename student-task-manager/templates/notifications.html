@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p class="muted">Deadline reminders, overdue alerts and your achievements.</p></div>
+  <div class="row-gap">
+    <form method="post" action="{{ url_for('notifications_read') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost" type="submit">Mark all as read</button></form>
+    <form method="post" action="{{ url_for('notifications_clear') }}" data-confirm="Clear your notification history?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost" type="submit">Clear history</button></form></div></div>
+<div class="grid-2">
+  <section class="card"><div class="card-head"><h3>Deadline Alerts</h3></div>
+    {% for t in overdue %}<div class="notice danger">{{ icon('alert', 18) }}<div><b>{{ t.title }}</b> is overdue<small class="muted">Was due {{ t.deadline }} · {{ t.category }}</small></div><a class="btn btn-ghost btn-sm" href="{{ url_for('edit_task', task_id=t.id) }}">Open</a></div>{% endfor %}
+    {% for t in soon %}<div class="notice warn">{{ icon('clock', 18) }}<div><b>{{ t.title }}</b> is due {{ 'today' if t.deadline == today else 'on ' ~ t.deadline }}<small class="muted">{{ t.category }} · {{ t.priority }} priority</small></div><a class="btn btn-ghost btn-sm" href="{{ url_for('edit_task', task_id=t.id) }}">Open</a></div>{% endfor %}
+    {% if not overdue and not soon %}{% with empty_title='No alerts', empty_text='No overdue tasks and nothing due in the next 2 days.', empty_link=None %}{% include "_empty.html" %}{% endwith %}{% endif %}
+  </section>
+  <section class="card"><div class="card-head"><h3>Activity Notifications</h3></div>
+    {% for n in events %}<div class="notice {{ 'unread' if not n.is_read }}">{{ icon('check', 18) }}<div>{{ n.message }}<small class="muted">{{ n.created_date[:16] }}</small></div></div>
+    {% else %}{% with empty_title='Nothing yet', empty_text='Complete a task or study session to see notifications here.', empty_link=None %}{% include "_empty.html" %}{% endwith %}{% endfor %}
+  </section>
+</div>
+{% endblock %}

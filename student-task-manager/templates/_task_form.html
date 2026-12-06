@@ -1,0 +1,21 @@
+<form method="post" class="task-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Title</label>
+  <input type="text" name="title" maxlength="100" required value="{{ task.get('title', '') }}">
+  <label>Description (optional)</label>
+  <textarea name="description" rows="3" maxlength="500">{{ task.get('description', '') or '' }}</textarea>
+  <div class="grid-3">
+    <div><label>Category</label>
+      <select name="category">{% for c in categories %}<option {{ 'selected' if task.get('category') == c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div><label>Priority</label>
+      <select name="priority">{% for p in priorities %}<option {{ 'selected' if (task.get('priority') or 'Medium') == p }}>{{ p }}</option>{% endfor %}</select></div>
+    <div><label>Status</label>
+      <select name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if (task.get('status') or 'Pending') == s }}>{{ status_labels[s] }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="grid-2">
+    <div><label>Start date (optional)</label><input type="date" name="start_date" value="{{ task.get('start_date') or '' }}"></div>
+    <div><label>Deadline</label><input type="date" name="deadline" required value="{{ task.get('deadline') or today }}"></div>
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">{{ button }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('tasks') }}">Cancel</a></div>
+</form>

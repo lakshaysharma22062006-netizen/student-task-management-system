@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block public %}
+<section class="landing">
+  <nav class="land-nav"><span class="brand"><span class="brand-logo">{{ icon('zap', 18) }}</span> StudyFlow</span>
+    <span><a class="btn btn-ghost" href="{{ url_for('login') }}">Login</a> <a class="btn btn-primary" href="{{ url_for('register') }}">Get Started</a></span></nav>
+  <div class="hero">
+    <span class="chip">Student Productivity Platform</span>
+    <h1>Plan smarter. Study better. <span class="grad">Finish on time.</span></h1>
+    <p>Tasks, Kanban board, academic calendar, study planner and analytics — everything a student needs in one beautiful workspace.</p>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">Create free account</a>
+    <a class="btn btn-ghost btn-lg" href="{{ url_for('login') }}">I already have an account</a>
+  </div>
+  <div class="features">
+    {% for ico, t, d in [('tasks','Smart task manager','Priorities, categories, start dates, deadlines, search and filters.'),
+      ('board','Kanban board','Drag tasks between To Do, In Progress and Completed.'),
+      ('calendar','Academic calendar','Monthly and weekly views of deadlines, exams and projects.'),
+      ('book','Study planner','Plan subjects and sessions, track your daily study goal.'),
+      ('chart','Analytics','Weekly and monthly charts built from your real data.'),
+      ('bell','Notifications','Never miss an upcoming deadline or overdue task.')] %}
+    <div class="card feature"><span class="feature-ico">{{ icon(ico, 22) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

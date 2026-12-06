@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"{% if theme %} data-theme="{{ theme }}"{% endif %}>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Dashboard{% endblock %} · StudyFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script>
+    (function(){var d=document.documentElement;
+      if(!d.getAttribute('data-theme')){d.setAttribute('data-theme',localStorage.getItem('theme')||'light');}
+      else{localStorage.setItem('theme',d.getAttribute('data-theme'));}})();
+  </script>
+</head>
+<body>
+{% if session.get('user_id') %}
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-logo">{{ icon('zap', 18) }}</span> StudyFlow</a>
+    <nav>
+      <p class="nav-label">Main</p>
+      {% for ep, label, ico in [('dashboard','Dashboard','home'),('tasks','My Tasks','tasks'),('kanban','Kanban Board','board'),
+                                ('calendar','Calendar','calendar'),('planner','Study Planner','book')] %}
+        <a href="{{ url_for(ep) }}" class="{{ 'active' if endpoint == ep }}">{{ icon(ico) }}<span>{{ label }}</span></a>
+      {% endfor %}
+      <p class="nav-label">Insights</p>
+      <a href="{{ url_for('analytics') }}" class="{{ 'active' if endpoint == 'analytics' }}">{{ icon('chart') }}<span>Analytics</span></a>
+      <a href="{{ url_for('notifications') }}" class="{{ 'active' if endpoint == 'notifications' }}">{{ icon('bell') }}<span>Notifications</span>
+        {% if notif_count %}<em class="pill">{{ notif_count }}</em>{% endif %}</a>
+      <p class="nav-label">Account</p>
+      <a href="{{ url_for('profile') }}" class="{{ 'active' if endpoint == 'profile' }}">{{ icon('user') }}<span>Profile</span></a>
+      <a href="{{ url_for('settings') }}" class="{{ 'active' if endpoint == 'settings' }}">{{ icon('settings') }}<span>Settings</span></a>
+      <a href="{{ url_for('logout') }}">{{ icon('logout') }}<span>Logout</span></a>
+    </nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">{{ icon('menu') }}</button>
+      <form class="search" action="{{ url_for('tasks') }}" method="get">
+        {{ icon('search', 16) }}<input type="search" name="q" placeholder="Search tasks…" aria-label="Search tasks">
+      </form>
+      <div class="top-actions">
+        <button class="btn btn-primary" type="button" id="quickAddBtn">{{ icon('plus', 16) }}<span class="hide-sm">Quick Add</span></button>
+        <button class="icon-btn" type="button" id="themeBtn" aria-label="Toggle dark mode">
+          <span class="show-light">{{ icon('moon') }}</span><span class="show-dark">{{ icon('sun') }}</span></button>
+        <a class="icon-btn" href="{{ url_for('notifications') }}" aria-label="Notifications">{{ icon('bell') }}
+          {% if notif_count %}<span class="dot">{{ notif_count if notif_count < 100 else '99+' }}</span>{% endif %}</a>
+        <a class="avatar" href="{{ url_for('profile') }}" title="{{ user_name }}">{{ user_name[:1]|upper }}</a>
+      </div>
+    </header>
+    <div class="page">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}<div class="alert {{ cat }}">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<dialog id="quickAdd" class="modal">
+  <form method="post" action="{{ url_for('add_task') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="modal-head"><h3>Quick Add Task</h3><button type="button" class="icon-btn" data-close aria-label="Close">{{ icon('x') }}</button></div>
+    <label>Title</label><input type="text" name="title" maxlength="100" required placeholder="e.g. Finish DBMS assignment">
+    <div class="grid-2">
+      <div><label>Category</label><select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+      <div><label>Priority</label><select name="priority">{% for p in priorities %}<option {{ 'selected' if p == 'Medium' }}>{{ p }}</option>{% endfor %}</select></div>
+    </div>
+    <label>Deadline</label><input type="date" name="deadline" required value="{{ today }}">
+    <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" type="submit">Add Task</button></div>
+  </form>
+</dialog>
+{% else %}
+<main class="public">
+  <button class="icon-btn theme-float" type="button" id="themeBtn" aria-label="Toggle dark mode">
+    <span class="show-light">{{ icon('moon') }}</span><span class="show-dark">{{ icon('sun') }}</span></button>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="alert {{ cat }} public-alert">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block public %}{% endblock %}
+</main>
+{% endif %}
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

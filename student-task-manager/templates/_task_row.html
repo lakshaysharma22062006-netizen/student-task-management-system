@@ -1,0 +1,23 @@
+{% set overdue = t.status != 'Completed' and t.deadline < today %}
+<div class="task {{ 'is-done' if t.status == 'Completed' }}">
+  <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" class="check-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="check {{ 'on' if t.status == 'Completed' }}" type="submit" title="{{ 'Mark as to do' if t.status == 'Completed' else 'Mark completed' }}">{{ icon('check', 14) }}</button>
+  </form>
+  <div class="task-info">
+    <h4>{{ t.title }}</h4>
+    {% if t.description %}<p class="muted">{{ t.description }}</p>{% endif %}
+    <div class="meta">
+      <span class="badge {{ t.priority|lower }}">{{ t.priority }}</span>
+      <span class="tag cat-{{ t.category|lower }}">{{ t.category }}</span>
+      <span class="{{ 'overdue' if overdue }}">{{ icon('calendar', 13) }} {% if t.start_date %}{{ t.start_date }} → {% endif %}{{ t.deadline }}{% if overdue %} · overdue{% endif %}</span>
+      <span class="status s-{{ t.status|replace(' ', '')|lower }}">{{ status_labels[t.status] }}</span>
+    </div>
+  </div>
+  <div class="task-actions">
+    <a class="icon-btn" href="{{ url_for('edit_task', task_id=t.id) }}" title="Edit">{{ icon('edit', 16) }}</a>
+    <form method="post" action="{{ url_for('delete_task', task_id=t.id) }}" data-confirm="Delete “{{ t.title }}”? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="icon-btn danger" type="submit" title="Delete">{{ icon('trash', 16) }}</button></form>
+  </div>
+</div>

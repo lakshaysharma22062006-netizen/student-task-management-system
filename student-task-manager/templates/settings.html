@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Settings</h1><p class="muted">Customise how StudyFlow looks and works for you.</p></div></div>
+<section class="card narrow">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Theme</label>
+    <div class="seg wide">
+      <label class="seg-opt"><input type="radio" name="theme" value="light" {{ 'checked' if user.theme != 'dark' }}> ☀️ Light</label>
+      <label class="seg-opt"><input type="radio" name="theme" value="dark" {{ 'checked' if user.theme == 'dark' }}> 🌙 Dark</label>
+    </div>
+    <label>Daily study goal (minutes)</label>
+    <input type="number" name="daily_goal" min="15" max="960" step="5" value="{{ user.daily_goal or 120 }}" required>
+    <label class="switch-row"><input type="checkbox" name="show_quotes" {{ 'checked' if user.show_quotes }}> Show motivational quote on the dashboard</label>
+    <button class="btn btn-primary" type="submit">Save Settings</button>
+  </form>
+</section>
+{% endblock %}

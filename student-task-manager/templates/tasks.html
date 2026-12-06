@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My Tasks{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My Tasks</h1><p class="muted">{{ tasks|length }} task{{ '' if tasks|length == 1 else 's' }} shown</p></div>
+  <a class="btn btn-primary" href="{{ url_for('add_task') }}">{{ icon('plus', 16) }} Add Task</a></div>
+<section class="card">
+  <form method="get" class="filters">
+    <input type="search" name="q" placeholder="Search title or description…" value="{{ filters.q }}">
+    <select name="category"><option value="">All categories</option>{% for c in categories %}<option {{ 'selected' if filters.category == c }}>{{ c }}</option>{% endfor %}</select>
+    <select name="priority"><option value="">All priorities</option>{% for p in priorities %}<option {{ 'selected' if filters.priority == p }}>{{ p }}</option>{% endfor %}</select>
+    <select name="status"><option value="">All status</option>{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ status_labels[s] }}</option>{% endfor %}</select>
+    <select name="due"><option value="">Any deadline</option>
+      {% for v, l in [('overdue','Overdue'),('today','Due today'),('week','Next 7 days')] %}<option value="{{ v }}" {{ 'selected' if filters.due == v }}>{{ l }}</option>{% endfor %}</select>
+    <select name="sort">{% for v, l in [('deadline','Sort: Deadline'),('priority','Sort: Priority'),('created','Sort: Newest'),('title','Sort: Title')] %}<option value="{{ v }}" {{ 'selected' if filters.sort == v }}>{{ l }}</option>{% endfor %}</select>
+    <select name="order"><option value="asc" {{ 'selected' if filters.order == 'asc' }}>Ascending</option><option value="desc" {{ 'selected' if filters.order == 'desc' }}>Descending</option></select>
+    <button class="btn btn-primary" type="submit">Apply</button>
+    <a class="btn btn-ghost" href="{{ url_for('tasks') }}">Reset</a>
+  </form>
+  {% for t in tasks %}{% include "_task_row.html" %}
+  {% else %}
+    {% with empty_title='No tasks found', empty_text='Try different filters, or add a new task.', empty_link=url_for('add_task'), empty_cta='Add a task' %}{% include "_empty.html" %}{% endwith %}
+  {% endfor %}
+</section>
+{% endblock %}

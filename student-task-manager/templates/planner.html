@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Study Planner{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Study Planner</h1><p class="muted">Plan sessions per subject and track your daily progress.</p></div>
+  <div class="daynav"><a class="icon-btn" href="{{ url_for('planner', date=prev_day) }}" aria-label="Previous day">{{ icon('left') }}</a>
+    <form method="get"><input type="date" name="date" value="{{ day }}" onchange="this.form.submit()"></form>
+    <a class="icon-btn" href="{{ url_for('planner', date=next_day) }}" aria-label="Next day">{{ icon('right') }}</a></div></div>
+
+<div class="stats three">
+  <div class="card stat"><div class="ring" style="--p:{{ goal_pct }}"><span>{{ goal_pct }}%</span></div><div><small>Daily goal</small><strong class="sm">{{ stats.minutes_done }} / {{ goal }} min</strong></div></div>
+  <div class="card stat"><div class="ring" style="--p:{{ session_pct }}"><span>{{ session_pct }}%</span></div><div><small>Sessions completed</small><strong class="sm">{{ stats.done }} of {{ stats.total }}</strong></div></div>
+  <div class="card stat"><span class="stat-ico c-blue">{{ icon('clock', 20) }}</span><div><small>Planned today</small><strong class="sm">{{ stats.planned }} min</strong></div></div>
+</div>
+
+<div class="grid-main">
+  <section class="card"><div class="card-head"><h3>Sessions for {{ day }}</h3></div>
+    {% for s in sessions %}
+    <div class="session {{ 'is-done' if s.completed }}">
+      <form method="post" action="{{ url_for('toggle_session', session_id=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="check {{ 'on' if s.completed }}" type="submit" title="{{ 'Mark as not done' if s.completed else 'Mark as done' }}">{{ icon('check', 14) }}</button></form>
+      <span class="swatch" style="background:{{ s.color }}"></span>
+      <div class="task-info"><h4>{{ s.subject }}</h4><small class="muted">{{ s.topic or 'No topic' }}</small></div>
+      <b>{{ s.duration }} min</b>
+      <form method="post" action="{{ url_for('delete_session', session_id=s.id) }}" data-confirm="Delete this study session?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="icon-btn danger" type="submit" title="Delete">{{ icon('trash', 16) }}</button></form>
+    </div>
+    {% else %}
+      {% with empty_title='No study sessions', empty_text='Add a session using the form to plan this day.', empty_link=None %}{% include "_empty.html" %}{% endwith %}
+    {% endfor %}
+  </section>
+  <div class="stack">
+    <section class="card"><div class="card-head"><h3>Add Study Session</h3></div>
+      {% if subjects %}
+      <form method="post" action="{{ url_for('add_session') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Subject</label><select name="subject_id">{% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+        <label>Topic (optional)</label><input type="text" name="topic" maxlength="100" placeholder="e.g. Normalisation">
+        <div class="grid-2"><div><label>Date</label><input type="date" name="study_date" value="{{ day }}" required></div>
+          <div><label>Duration (min)</label><input type="number" name="duration" min="5" max="600" step="5" value="45" required></div></div>
+        <button class="btn btn-primary btn-block" type="submit">Add Session</button>
+      </form>
+      {% else %}<p class="muted">Add your first subject below, then plan sessions.</p>{% endif %}
+    </section>
+    <section class="card"><div class="card-head"><h3>Subjects</h3></div>
+      <form method="post" action="{{ url_for('add_subject') }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="date" value="{{ day }}">
+        <input type="text" name="name" placeholder="New subject" minlength="2" maxlength="40" required>
+        <input type="color" name="color" value="#6366f1" aria-label="Colour"><button class="btn btn-primary" type="submit">Add</button></form>
+      <div class="chips">
+        {% for s in subjects %}<span class="chip-del"><i class="swatch" style="background:{{ s.color }}"></i>{{ s.name }}
+          <form method="post" action="{{ url_for('delete_subject', subject_id=s.id) }}" data-confirm="Delete subject “{{ s.name }}” and all its study sessions?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" aria-label="Delete subject">{{ icon('x', 12) }}</button></form></span>
+        {% else %}<p class="muted">No subjects yet.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
